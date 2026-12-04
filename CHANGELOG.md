@@ -6,6 +6,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-04
+
+### Added
+
+- `SSH_ALLOW_TCP_FORWARDING=loopback` (the key is now `false`, `loopback` or `true`; `false` stays the default): `08-hardening.sh` writes `AllowTcpForwarding local` and `PermitOpen 127.0.0.1:* [::1]:*`, so `ssh -L` works only to the node's own loopback (what carrying a `kubectl port-forward` to an admin UI needs) and never `-R`. Three new checks in `tests/hardening.test.sh` (the lines written, not `yes`, and back to `no` removes `PermitOpen`); the rollback check now starts from a configuration that differs from the one it asks for.
+
 ## [0.0.4] - 2026-11-27
 
 ### Documentation

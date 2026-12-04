@@ -441,7 +441,7 @@ installer's storage handling are proved by the VM matrix (2026-10-22/23); real d
 - **OQ3** — Do installer logs on the target retain the password hash or the Pro token? **Answered 2026-10-22 by the VM matrix:** only
   the installer's root-only (0400) copy of the seed's user-data does (F19); `08-hardening.sh` redacts it. The Pro token path was not
   exercised (a fake token would make the installer attempt a real attach); it is the same file and the same redaction.
-- **OQ4** — Should `AllowTcpForwarding` stay disabled by default? It is a site key (`SSH_ALLOW_TCP_FORWARDING`, default false).
+- **OQ4** — Should `AllowTcpForwarding` stay disabled by default? It is a site key (`SSH_ALLOW_TCP_FORWARDING`, default false). **Answered 2026-12-04:** yes, it stays off by default; a narrower opt-in exists for operators who reach admin UIs through `kubectl port-forward` over SSH: `loopback` allows `ssh -L` only to the node's own loopback (`AllowTcpForwarding local` and `PermitOpen 127.0.0.1:* [::1]:*`), never `-R`, and cannot be used to reach the LAN or the internet through the node. The Meddleware instance uses it (workspace FU-0233).
 
 ## Risks
 

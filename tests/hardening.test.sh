@@ -54,9 +54,17 @@ cmp -s /tmp/h1 /tmp/h2; r idempotent_files $?
 # The forwarding switch, and its validation.
 SSH_ALLOW_TCP_FORWARDING=true bash "${S}" >/tmp/o3 2>&1; r forwarding_opt_in $?
 grep -q '^AllowTcpForwarding yes' /etc/ssh/sshd_config.d/99-hardening.conf; r forwarding_yes_written $?
+# The narrow opt-in: forwarding only to the node's own loopback, nothing else, and no remote forwarding.
+SSH_ALLOW_TCP_FORWARDING=loopback bash "${S}" >/tmp/o3b 2>&1; r forwarding_loopback_ok $?
+grep -q '^AllowTcpForwarding local' /etc/ssh/sshd_config.d/99-hardening.conf && grep -q '^PermitOpen 127.0.0.1:\* \[::1\]:\*' /etc/ssh/sshd_config.d/99-hardening.conf; r forwarding_loopback_written $?
+! grep -q '^AllowTcpForwarding yes' /etc/ssh/sshd_config.d/99-hardening.conf; r forwarding_loopback_not_yes $?
+# Going back to the default removes the PermitOpen line again (the file is rewritten whole).
+bash "${S}" >/tmp/o3c 2>&1; grep -q '^AllowTcpForwarding no' /etc/ssh/sshd_config.d/99-hardening.conf && ! grep -q '^PermitOpen' /etc/ssh/sshd_config.d/99-hardening.conf; r forwarding_back_to_no $?
 SSH_ALLOW_TCP_FORWARDING=maybe bash "${S}" >/tmp/o4 2>&1; [[ $? -ne 0 ]]; r forwarding_value_validated $?
 # Rollback: sshd rejects the new configuration, so the previous content is restored (or the new file removed) and the script fails.
 # rollback: sshd rejects the new config -> previous content restored, script fails
+# The rollback below needs a configuration that DIFFERS from the one it asks for (an unchanged file is not validated again), so forwarding is switched on first.
+SSH_ALLOW_TCP_FORWARDING=true bash "${S}" >/tmp/o4b 2>&1
 cp /etc/ssh/sshd_config.d/99-hardening.conf /tmp/before
 touch /tmp/sshd-fail; SSH_ALLOW_TCP_FORWARDING=false bash "${S}" >/tmp/o5 2>&1; [[ $? -ne 0 ]]; r rejected_config_fails $?
 cmp -s /tmp/before /etc/ssh/sshd_config.d/99-hardening.conf; r rejected_config_rolled_back $?

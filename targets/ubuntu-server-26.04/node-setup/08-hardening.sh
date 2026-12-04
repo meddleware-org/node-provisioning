@@ -14,7 +14,9 @@
 # script fails, so a bad edit can never lock the operator out.
 #
 # CONFIG
-#   SSH_ALLOW_TCP_FORWARDING  true|false (default false): allow `ssh -L` / `-R` port forwarding.
+#   SSH_ALLOW_TCP_FORWARDING  false|loopback|true (default false). false: no port forwarding. loopback: `ssh -L` only to the node's own loopback
+#                             (`AllowTcpForwarding local` plus `PermitOpen 127.0.0.1:* [::1]:*`), which is what carrying a `kubectl port-forward` to an admin
+#                             UI needs and cannot be used to reach the LAN or the internet through the node (no `-R`, no `-D`). true: any `-L` / `-R` forwarding.
 
 # Exit codes: 0 when the node is hardened, 1 on any failure (including an sshd configuration that was rejected and rolled back).
 # # Stop on any error, unset variable or failed pipe.
@@ -27,12 +29,18 @@ ok()   { echo "  [OK] $*"; }
 # die <message>: report the failure and stop with status 1.
 die()  { echo "  [FAIL] $*" >&2; exit 1; }
 
-# The one setting: whether SSH may forward TCP ports (off unless asked).
+# The one setting: whether SSH may forward TCP ports (off unless asked; `loopback` is the narrow opt-in).
 SSH_ALLOW_TCP_FORWARDING="${SSH_ALLOW_TCP_FORWARDING:-false}"
-[[ "${SSH_ALLOW_TCP_FORWARDING}" == true || "${SSH_ALLOW_TCP_FORWARDING}" == false ]] \
-  || die "SSH_ALLOW_TCP_FORWARDING must be true or false"
-# The value written into the sshd configuration.
-fwd=no; [[ "${SSH_ALLOW_TCP_FORWARDING}" == true ]] && fwd=yes
+[[ "${SSH_ALLOW_TCP_FORWARDING}" == true || "${SSH_ALLOW_TCP_FORWARDING}" == false || "${SSH_ALLOW_TCP_FORWARDING}" == loopback ]] \
+  || die "SSH_ALLOW_TCP_FORWARDING must be false, loopback or true"
+# The lines written into the sshd configuration. `local` allows only `-L` (not `-R`); PermitOpen then limits the destination a client may ask for to the node's own
+# loopback, so the forward ends at a port `kubectl port-forward` opened there and nowhere else. (The client must name 127.0.0.1, not `localhost`: PermitOpen compares the text.)
+case "${SSH_ALLOW_TCP_FORWARDING}" in
+  true)     fwd_lines="AllowTcpForwarding yes" ;;
+  loopback) fwd_lines="AllowTcpForwarding local
+PermitOpen 127.0.0.1:* [::1]:*" ;;
+  *)        fwd_lines="AllowTcpForwarding no" ;;
+esac
 
 echo "==> 08-hardening: SSH, sysctl, unattended upgrades"
 
@@ -79,7 +87,7 @@ SyslogFacility AUTHPRIV
 
 X11Forwarding no
 AllowAgentForwarding no
-AllowTcpForwarding ${fwd}
+${fwd_lines}
 EOT
 then changed=1; fi
 # Validate the new configuration before using it; on failure restore the previous file (or remove the new one) and stop, so a bad edit can never lock the operator out.
@@ -93,7 +101,7 @@ if (( changed )) && command -v sshd >/dev/null 2>&1; then
   systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || info "could not reload sshd (not running?)"
 fi
 [[ -z "${prev}" ]] || rm -f -- "${prev}"
-ok "ssh hardening in place (AllowTcpForwarding ${fwd})"
+ok "ssh hardening in place (port forwarding: ${SSH_ALLOW_TCP_FORWARDING})"
 
 # ── sysctl (security only; Kubernetes requirements are in 99-kubernetes.conf) ────
 changed=0

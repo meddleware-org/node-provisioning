@@ -37,7 +37,7 @@ Rows marked *(planned)* describe keys that are not implemented yet: their values
 | 05-ufw | LAN and pod CIDRs, port list, open-anywhere switch | `LAN_CIDR`, `POD_CIDR` (required), `FIREWALL_EXTRA` *(planned)* |
 | 06-telemetry | extra blocked hosts | built-in + `TELEMETRY_HOSTS_EXTRA` |
 | 07-ubuntu-pro | services to enable/disable | `PRO_ENABLE`, `PRO_DISABLE` |
-| 08-hardening | (new) SSH, sysctl and unattended-upgrade policy | `SSH_ALLOW_TCP_FORWARDING` (default false) |
+| 08-hardening | (new) SSH, sysctl and unattended-upgrade policy | `SSH_ALLOW_TCP_FORWARDING` (`false` default, `loopback`, `true`) |
 
 ## Values the consuming project must keep in agreement
 
