@@ -93,10 +93,9 @@ echo "  [OK] pod CIDR ${POD_CIDR} — all ports allowed (host-bound ClusterIP tr
 # ── Kubernetes control plane (LAN-restricted) ─────────────────────────────────
 _allow 6443       tcp 'K8s API'
 _allow 10250      tcp 'kubelet API'
-_allow 10259      tcp 'kube-scheduler'
-_allow 10257      tcp 'kube-controller-manager'
+# 10257 (controller-manager) and 10259 (scheduler) are not opened: both bind their secure ports to 127.0.0.1 (kubeadm's loopback probes), so nothing on the LAN needs them (FU-0098).
 _allow 2379:2380  tcp 'etcd'
-echo "  [OK] Kubernetes control plane (6443, 10250, 10259, 10257, 2379-2380)"
+echo "  [OK] Kubernetes control plane (6443, 10250, 2379-2380)"
 
 # ── NodePort services (LAN-restricted) ────────────────────────────────────────
 # With an outbound tunnel, public traffic reaches services through the tunnel connector → ClusterIP,

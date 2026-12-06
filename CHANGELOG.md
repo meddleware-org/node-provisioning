@@ -6,6 +6,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-06
+
+### Changed
+
+- The firewall no longer opens ports 10257 (kube-controller-manager) and 10259 (kube-scheduler) to the LAN: both listen on loopback only, so nothing needs them. 10250 (kubelet) and 6443 stay.
+
 ## [0.0.5] - 2026-12-04
 
 ### Added
