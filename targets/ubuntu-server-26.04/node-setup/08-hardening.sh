@@ -19,7 +19,7 @@
 #                             UI needs and cannot be used to reach the LAN or the internet through the node (no `-R`, no `-D`). true: any `-L` / `-R` forwarding.
 
 # Exit codes: 0 when the node is hardened, 1 on any failure (including an sshd configuration that was rejected and rolled back).
-# # Stop on any error, unset variable or failed pipe.
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 
 # info <message>: a note.

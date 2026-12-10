@@ -12,8 +12,8 @@
 # Allowlist: .hygiene-allowlist, lines "<kind>|<value>|<reason>" (kinds: ipv4 hash sshkey token term).
 # A "term" entry waives one denylist term everywhere (for a value that is public on purpose).
 # Exit codes: 0 when clean, 1 when there are findings, 2 for a bad option or a missing site directory. Environment: HYGIENE_DENYLIST
-# # (extra terms, one per line). The scan covers every file git would commit; a value in a message is never printed, only its place.
-# # Stop on any error, unset variable or failed pipe.
+# (extra terms, one per line). The scan covers every file git would commit; a value in a message is never printed, only its place.
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 
 # The repository root, so the script works from any directory.

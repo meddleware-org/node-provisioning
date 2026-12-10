@@ -3,7 +3,7 @@
 # committed once stays in history even if a later commit removes it. Same options as check-public-hygiene.sh.
 # Usage: scan-history.sh [--site DIR] [--denylist FILE]
 # Exit codes: 0 when every commit is clean, 1 when any has findings, 2 for a bad option. Needs git and tar.
-# # Stop on any error, unset variable or failed pipe.
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 # The repository root, and a scratch directory for the unpacked commits (removed on exit).
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

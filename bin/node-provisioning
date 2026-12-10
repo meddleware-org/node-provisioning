@@ -2,8 +2,8 @@
 # node-provisioning: render and validate an autoinstall NoCloud seed, build it into an image,
 # and run the node-setup scripts. See README.md and SECURITY.md before building a seed.
 # Exit codes: 0 on success, 1 when a step fails (np_die), 2 for a missing or unknown command. Environment: NP_TARGET (default
-# # ubuntu-server-26.04) and NP_TARGET_DIR (a test hook), plus the secrets the render commands read (see SECURITY.md).
-# # Stop on any error, any unset variable, and any failure inside a pipe, so a step can never be skipped silently.
+# ubuntu-server-26.04) and NP_TARGET_DIR (a test hook), plus the secrets the render commands read (see SECURITY.md).
+# Stop on any error, any unset variable, and any failure inside a pipe, so a step can never be skipped silently.
 set -euo pipefail
 
 # Resolve the script through symlinks, so the repository root is found wherever the command is linked from.

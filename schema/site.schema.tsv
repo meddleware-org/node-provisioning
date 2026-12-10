@@ -1,5 +1,5 @@
 # site.schema.tsv: site-wide keys (site.env). Columns: key | type | required | default | secret | description
-# Types: host ipv4 cidr4 serial user size int bool text path enum:a,b list:<type> tz version
+# Types: host ipv4 cidr4 serial user size int bool text path enum:a,b list:<type> tz version minor
 ## identity and installer
 ADMIN_USER	user	yes	-	no	Administrator account created by the installer (also used for sudoers).
 AUTHORIZED_KEYS_FILE	path	yes	-	no	File with the administrator's SSH public keys (public but identifying: keep in the site).
@@ -19,7 +19,7 @@ WAIT_ONLINE_INTERFACES	list:text	yes	-	no	Interfaces systemd-networkd-wait-onlin
 LAN_CIDR	cidr4	yes	-	no	Network allowed to reach administrative ports (no default: a wrong default opens or locks).
 POD_CIDR	cidr4	yes	-	no	Pod network allowed to reach the host; must equal the cluster's podSubnet.
 KUBE_VERSION	version	yes	-	no	Pinned kubeadm/kubelet/kubectl version.
-KUBE_MINOR	text	yes	-	no	Kubernetes minor (repository channel, for example v1.NN), must match KUBE_VERSION.
+KUBE_MINOR	minor	yes	-	no	Kubernetes minor (repository channel, for example v1.NN), must match KUBE_VERSION.
 PAUSE_IMAGE	text	yes	-	no	Pause image the container runtime pins.
 ## data disk layout
 ETCD_SIZE	size	no	50G	no	etcd partition on the data disk.

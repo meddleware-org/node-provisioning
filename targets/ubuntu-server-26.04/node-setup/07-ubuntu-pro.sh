@@ -20,8 +20,8 @@
 # Configurable and idempotent — safe to re-run.
 
 # Exit codes: 0 in every case that is not an error: done, not on Ubuntu Pro, or not attached. A service that cannot be enabled is reported and skipped.
-# # Environment: PRO_ENABLE and PRO_DISABLE (space- or comma-separated service names).
-# # Stop on any error, unset variable or failed pipe.
+# Environment: PRO_ENABLE and PRO_DISABLE (space- or comma-separated service names).
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 
 # info <message>: a note.

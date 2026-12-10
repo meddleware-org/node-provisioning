@@ -47,7 +47,7 @@ docs/                        configuration, inventory, seed-delivery, node-setup
 
 ```bash
 bash tests/run.sh
-shellcheck -S warning -x -P SCRIPTDIR bin/node-provisioning lib/*.sh scripts/*.sh tests/*.sh targets/*/node-setup/*.sh
+shellcheck -S warning -x -P SCRIPTDIR bin/node-provisioning lib/*.sh scripts/*.sh tests/*.sh tests/data-disk/*.sh tests/vm/*.sh targets/*/node-setup/*.sh
 bash scripts/check-public-hygiene.sh # secrets and identifying values of the working tree
 bash scripts/scan-history.sh --site <your-private-site>   # the same scan over EVERY commit (history keeps removed values)
 bash scripts/check-public-hygiene.sh --site <your-private-site> --print-denylist | gh secret set HYGIENE_DENYLIST --repo <org>/<repo>   # CI denylist, never printed

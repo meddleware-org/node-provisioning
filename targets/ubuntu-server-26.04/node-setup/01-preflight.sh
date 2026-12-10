@@ -5,7 +5,7 @@
 # Idempotent — safe to re-run at any time.
 
 # Exit codes: 0 when no check failed, 1 otherwise (warnings do not fail). Read-only: this script changes nothing.
-# # Stop on any error, unset variable or failed pipe.
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 
 # The number of failed checks.

@@ -9,8 +9,8 @@
 # Idempotent — safe to re-run.
 
 # Exit codes: 0 when done (each service step is best effort: a missing service is skipped), 1 for an invalid host name in TELEMETRY_HOSTS_EXTRA.
-# # Environment: TELEMETRY_HOSTS_EXTRA (comma-separated host names to add to the block list).
-# # Stop on any error, unset variable or failed pipe.
+# Environment: TELEMETRY_HOSTS_EXTRA (comma-separated host names to add to the block list).
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 
 # info <message>: a note about a step that was skipped.

@@ -4,17 +4,25 @@
 **Project:** `repos/node-provisioning` — renders and validates an unattended-installer seed and runs the node-setup scripts for a Kubernetes node
 **Project type:** Shell and Python tooling (host provisioning)
 **Template:** AUDIT_TEMPLATE.md (2026-11-01) + AUDIT_TEMPLATE_HOST.md (2026-10-22) + AUDIT_TEMPLATE_OPS.md (2026-10-08, script-safety rows only)
-**Added 2026-11-26 (Part B documentation pass):** AUDIT_TEMPLATE_DOCS.md (2026-11-20); AUDIT_TEMPLATE_RFC.md (2026-11-19), ●: the seed formats, the repository keys; AUDIT_TEMPLATE_IOP.md (2026-11-19), ●: the open seed formats, the dependencies and exit; AUDIT_TEMPLATE_PRIV.md (2026-11-20), ●: the credential-bearing seed and the node's telemetry; AUDIT_TEMPLATE_CONF.md (2026-11-26), ●: the site configuration and its secrets.
+Added 2026-11-26 (Part B documentation pass): AUDIT_TEMPLATE_DOCS.md (2026-11-20); AUDIT_TEMPLATE_RFC.md (2026-11-19), partial: the seed formats, the repository keys; AUDIT_TEMPLATE_IOP.md (2026-11-19), partial: the open seed formats, the dependencies and exit; AUDIT_TEMPLATE_PRIV.md (2026-11-20), partial: the credential-bearing seed and the node's telemetry; AUDIT_TEMPLATE_CONF.md (2026-11-26), full: the site configuration and its secrets.
+Re-verified 2026-12-10: the CONF lens was already applied in prose on 2026-11-26 (the "B.CONF" section and F24), so it is cited here, not re-applied from scratch; today's pass re-read it against 0.0.6, completed it as B.CONF-1 to B.CONF-3 and found F25, F26 and F28. The DOCS lens had been named but not carried out (no front-matter fields, no B.DOCS sections, no baseline row); it is applied in full today (B.DOCS-1 to B.DOCS-3, F27). The 2026-11-26 line was bold, which ended the Template line for the lens-date checker before it reached these citations; they are now plain text.
 Not triggered: SUI and SUI_CLIENT (no chain interaction), IMG (no container image is built or deployed), TS/RS/GO (no such code), AUTH (the tool issues and verifies no tokens; it handles a password hash and an optional vendor token as opaque credentials, covered by HOST), PLATFORM (the cluster is audited with the workspace; node hardening is owned by HOST).
 **Targets:** Ubuntu Server 26.04 LTS, Subiquity autoinstall (installer schema pinned to tag 26.04.1), cloud-init NoCloud datasource; kubeadm-based single node with CRI-O, Cilium and Longhorn prerequisites
 **Destructive operations:** the installer erases exactly one disk, the OS disk, selected by udev `ID_SERIAL` (`match: {serial}`) after an early-commands guard confirms exactly one OS-serial disk and one data-serial disk; `00-data-disk.sh` partitions only the disk named by `DATA_DISK_SERIAL`, only when it holds no unrecognised data or `WIPE_DATA_DISK=1` is set; `05-ufw.sh` resets the firewall; `08-hardening.sh` rewrites SSH, sysctl and apt policy files
 **Credentials in artefacts:** a built seed holds the administrator's password hash, authorised SSH public keys and optionally an Ubuntu Pro token; it is written with mode 0600 outside the repository, never published, and deleted after the install
 **Evidence:** hermetic suite and container tests (2026-10-22); VM matrix harness written 2026-10-22, runs recorded in the re-verification log; hardware runs: none yet
-**Deployment status:** released: `v0.0.1` and `v0.0.2` (2026-10-23; signed tarball and OCI artifact, GitHub release, quay.io and Docker Hub); `VERSION` 0.0.2; the workspace pins 0.0.2 in `config/node-provisioning.env`; the production node was rebuilt from it on 2026-10-23 (`docs/STATE.md`). Not re-verified here: the release signatures (the workspace's own `os/tool` verifies them when it fetches the pin)
-**Review date:** 2026-10-22 (first pass, written during the extraction) · delta review 2026-11-05 (0.0.2; F22)
+**Deployment status:** *(Current, 2026-12-10: `VERSION` 0.0.6, tags `v0.0.1` to `v0.0.6` (v0.0.6 on 2026-12-06); the workspace pins 0.0.6 in `config/node-provisioning.env`; the unreleased changes on `main` are F25 to F27. The statement below is the earlier history, kept as written.)* released: `v0.0.1` and `v0.0.2` (2026-10-23; signed tarball and OCI artifact, GitHub release, quay.io and Docker Hub); `VERSION` 0.0.2; the workspace pins 0.0.2 in `config/node-provisioning.env`; the production node was rebuilt from it on 2026-10-23 (`docs/STATE.md`). Not re-verified here: the release signatures (the workspace's own `os/tool` verifies them when it fetches the pin)
+**Review date:** 2026-10-22 (first pass, written during the extraction) · delta review 2026-11-05 (0.0.2; F22) · Part B documentation pass 2026-11-26 (F23, F24) · CONF lens re-verified and DOCS lens applied 2026-12-10 (0.0.6; F25 to F28)
 **Reviewer:** Internal review
 **Severity ceiling:** High — the tool decides which disks are erased on a machine that holds the cluster's data, and produces artefacts that carry credentials.
-**Status:** first-pass baseline; Part B documentation pass 2026-11-26 (F23 and F24 RESOLVED)
+**Status:** first-pass baseline; Part B documentation pass 2026-11-26 (F23 and F24 RESOLVED, released in 0.0.4). CONF and DOCS lenses 2026-12-10: F25, F26, F27 found and RESOLVED (unreleased), F28 ACCEPTED-RISK. 28 findings: 26 RESOLVED, 2 ACCEPTED-RISK (F18, F28).
+
+**Documentation status:** (DOCS lens, 2026-12-10) ledger rows in `docs/audit/DOCS_LEDGER.tsv`: 97 tracked files, 96 done (every row dated 2026-11-26), 1 excluded, 0 pending, 0 fu; `check-docs.mjs --report node-provisioning` after this pass: 64 measured, 64 meet the standard, headers 100 %, declaration docs 100 %, comment ratio 0.45, 0 TODOs, 0 broken links
+**Required documents:** README, CHANGELOG (with `Unreleased` and an entry per release), SECURITY, CONTRIBUTING, LICENSE (0BSD text), CLAUDE.md, AGENTS.md (a pointer to CLAUDE.md): all present
+**Doc lints:** `check-docs.mjs` (workspace) and, in this repository's CI, `shellcheck -S warning` over every script and `actionlint` over the workflows; no Python or JSDoc doc lint (the language lenses for TypeScript, Rust and Go do not apply)
+**Configuration surface:** (CONF lens, 2026-12-10) `site.env` and `nodes/<name>.env` (strict `KEY=value`, typed by `schema/site.schema.tsv` and `schema/node.schema.tsv`, the one list of keys), two secret files by path, and the environment variables listed in `docs/configuration.md` ("Environment variables", F26)
+**Values that can carry a credential:** `PASSWORD_HASH_FILE`, `UBUNTU_PRO_TOKEN_FILE` and `UBUNTU_PRO_TOKEN` (secret, never printed), every free-text key an operator could paste an address into (`PAUSE_IMAGE`, `KUBE_REPO_KEY_FPRS`; named by key only, F24), and `HYGIENE_DENYLIST` (a CI secret, never printed)
+**Echo check:** `tests/validate-fail.test.sh` ("a refused free-text value is named by key, not repeated"; the secret hash and token never appear in any failure output) and `tests/config.test.sh` (the type cases, including the new `minor`)
 
 ---
 
@@ -25,9 +33,10 @@ site's values. The extraction changed how destructive decisions are made: disks 
 default, the installer aborts before touching storage when the identity is wrong, persistent data is recognised only on
 the named disk, and every failure of a security-establishing step is fatal with a fail-safe where it matters.
 
-Twenty-four findings are recorded. Twenty-three are resolved, with hermetic evidence (tests named below) and, where the behaviour
+Twenty-eight findings are recorded. Twenty-six are resolved, with hermetic evidence (tests named below) and, where the behaviour
 needs a real installer, VM evidence (2026-10-22/23, Ubuntu Server 26.04.1). The first hardware run is the remaining
-evidence gate. One (F18) is an accepted design risk awaiting a maintainer decision.
+evidence gate. Two are accepted risks: F18 (passwordless sudo, awaiting a maintainer decision) and F28 (a refused value of a strictly shaped type is still printed back).
+The 2026-12-10 configuration pass found that the Kubernetes channel, which is written into two repository addresses, was typed as free text (F25), and that the environment variables the tool reads were not listed in one place (F26).
 
 ## Threat model / trust boundaries
 
@@ -253,11 +262,39 @@ them got "unbound variable". Hermetic tests had always set them. Found by the VM
 **Remediation / evidence:** `CONTRIBUTING.md` is written; every file carries a header and line-level comments, and every function a comment above it (`node scripts/check-docs.mjs --report node-provisioning` in the workspace: every measured file meets the standard). The two statements are corrected and the dead scenario removed (the scenario count the test asserts, 16, is unchanged). The example fragments' comments reach the rendered seed, so `tests/golden/` was regenerated: only comment lines and the content-derived instance id changed (compared with comment lines removed).
 
 ### F24 — A refused free-text value was repeated in the error
-**Severity:** Low   **Disposition:** RESOLVED (2026-11-26, unreleased)
+**Severity:** Low   **Disposition:** RESOLVED (2026-11-26; released in 0.0.4, 2026-11-27, whose CHANGELOG entry omitted it until 2026-12-10, F27)
 **Where:** `lib/config.sh::np_set`: a value that fails its type check was reported as `<key> is not a valid <type> (got '<value>')` unless the key was flagged secret.
 **Issue:** the free-text and path types accept any characters a person might type, including an address with a user name and password (for example in `PAUSE_IMAGE`). A mistake in such a value was printed back to the terminal and to any CI log.
 **Impact:** low: the text appears only on the operator's own terminal, and no key is defined to hold a credential. It breaks the platform's no-echo rule (D146) all the same.
 **Remediation / evidence:** `text`, `path` and `list:text` values are named by key and type only; the strictly shaped types (host, address, serial, size, version and so on) still echo, because the value is what the operator needs to fix and cannot carry a credential. The new check in `tests/validate-fail.test.sh` puts a stand-in secret in a refused `PAUSE_IMAGE` and fails on the old code.
+
+### F25 — The Kubernetes channel, written into two repository addresses, was free text
+**Severity:** Low   **Disposition:** RESOLVED (2026-12-10, unreleased)
+**Where:** `schema/site.schema.tsv` (`KUBE_MINOR`, type `text`); `targets/ubuntu-server-26.04/node-setup/03-crio.sh` and `04-kubetools.sh` (the value is part of `https://download.opensuse.org/…/stable:/${CRIO_VERSION}/deb/` and `https://pkgs.k8s.io/core:/stable:/${KUBE_MINOR}/deb/` and of the apt source lines).
+**Issue:** found by the CONF lens (*Validated early*: a value that builds an address must be checked in the shape of that address). The `text` type allows `/`, `.`, `:`, `=`, `@` and a space, so `v1.36/../x` or `v1.36 trusted=yes` passed the build and reached the node's repository configuration, where it would have changed what is fetched or how apt reads the line. The key comes from the operator's own private site file, so this is a mistake guard, not an attack path; the repository's keys are pinned by fingerprint (F15) either way.
+**Impact:** a typo in the channel surfaced as a failed download or a malformed apt source in the middle of a node setup instead of at build time.
+**Remediation / evidence:** a new schema type `minor` (`^v[0-9]+\.[0-9]+$`, in `lib/config.sh`) and `KUBE_MINOR` uses it; the type lists in both schemas and `docs/configuration.md` name it. `tests/config.test.sh`: accepts `v1.36`; rejects `1.36`, `v1.36/../x`, `v1.36 trusted=yes` and `v1.36.3`. `tests/validate-fail.test.sh`: a render with `KUBE_MINOR=v1.36/../x` fails and the error names the key. The example site and the VM site already use `v1.36`.
+
+### F26 — The environment variables the tool reads were not listed in one place
+**Severity:** Low   **Disposition:** RESOLVED (2026-12-10, unreleased)
+**Where:** `docs/configuration.md`, which said the environment overrides only `INSTANCE_ID` and named one other variable (the Pro token); the code reads eight more (`NP_TARGET`, `NP_TARGET_DIR`, `NP_SUBIQUITY_SCHEMA`, `NP_RESERVED_USERNAMES`, `NP_SYS_BLOCK`, `SOURCE_DATE_EPOCH`, `NP_HYGIENE_SITE`, `HYGIENE_DENYLIST`, and the node-setup pass-throughs documented in `docs/node-setup.md`).
+**Issue:** found by the CONF and DOCS lenses (*Developer experience*, *Configuration and interfaces*). The earlier B.CONF text repeated the same gap ("the one environment override is `INSTANCE_ID`"): that is true of site and node keys (`NP_ENV_ALLOW`) but not of what the process reads.
+**Impact:** none on behaviour. An operator or successor could not tell that `NP_SYS_BLOCK` redirects the disk inventory of the data-disk script and the installer's guard (a test hook), nor that a schema or reserved-names path can be overridden.
+**Remediation / evidence:** `docs/configuration.md` has an "Environment variables" table with each variable, the file that reads it and its default, checked against `grep -rnoE '\$\{(NP_[A-Z_]+|…)(:-|:=)'` over `bin/`, `lib/`, `scripts/` and `targets/` on 2026-12-10. `NP_STRICT` is not in it: `bin/node-provisioning` assigns it from the `--strict` flag, so the environment cannot set it.
+
+### F27 — Comment glitches and an incomplete CHANGELOG entry
+**Severity:** Info   **Disposition:** RESOLVED (2026-12-10, unreleased)
+**Where:** twenty comment lines in twelve files beginning `# #` (`bin/node-provisioning`, `lib/validate.py`, `scripts/*.sh`, `targets/ubuntu-server-26.04/node-setup/{01,06,07,08,run}*.sh`); three duplicated comment blocks in `lib/config.sh` (the reserved-names note, `np_load_file`, `np_finish_config`); the `[0.0.4]` CHANGELOG entry; the `shellcheck` command in `CLAUDE.md`.
+**Issue:** found by the DOCS lens (*Accuracy*, *Declarations and rationale*, *Agent context*): a wrapped comment line had gained a second marker in the 2026-11-26 annotation pass, so headers read `# # Stop on any error…`; three functions carried a short and a long version of the same comment; the 0.0.4 entry listed only documentation although that release also carried F24's fix (the `git tag --contains` check shows `lib/config.sh` changed in `v0.0.4`); CLAUDE.md's `shellcheck` command omitted `tests/data-disk/*.sh` and `tests/vm/*.sh`, which CI lints.
+**Impact:** none on behaviour; the audit's statement that F24 was "unreleased" was wrong after 2026-11-27.
+**Remediation / evidence:** the markers and duplicates are removed (comment lines only: the test suite, `bash -n` on every shell file and `python3 -m py_compile lib/validate.py` pass; the diff touches no executable line); the 0.0.4 entry gained its `Fixed` item, marked as added later; CLAUDE.md's command equals CI's. F23 and F24 above now say "released in 0.0.4".
+
+### F28 — A refused value of a strictly shaped type is still printed back
+**Severity:** Info   **Disposition:** ACCEPTED-RISK
+**Where:** `lib/config.sh::np_set` (the last `np_die`, `… is not a valid <type> (got '<value>')`).
+**Issue:** found by the CONF lens (*Never echoed*). F24 stopped the echo for `text`, `path` and `list:text` and for secret keys; the strict types (host, address, serial, size, version, minor, user, enumerations and so on) still print the refused value, on the reasoning that an accepted value of those shapes cannot carry a credential. That holds for what is *accepted*, not for what is *refused*: an operator who pastes the wrong thing into `NODE_IP`, say a URL with a token, would see it repeated on the terminal and in a CI log.
+**Impact:** low and self-inflicted: it appears only on the operator's own terminal or in the pipeline they run it in, and no key is defined to hold a credential. The echo is what lets the operator see a serial or an address typo.
+**Remediation / evidence:** accepted. If a later pass wants the strict rule, the change is one line (name every refused value by key and type, and print the shape expected instead of the value), at the cost of the typo hint. `tests/validate-fail.test.sh` keeps the free-text case as the guard against regressing F24.
 
 ### Part B documentation pass (2026-11-26)
 
@@ -294,13 +331,37 @@ The code diff is comment-only apart from F24 (`lib/config.sh` and its test) and 
 - **Third-party requests:** `scripts/fetch-subiquity-schema.sh` (the pinned schema and reserved-name list from GitHub's raw file host); on a node, `node-setup` fetches the CRI-O and Kubernetes repository keys and packages, and `apt` talks to the configured mirrors; `ubuntu-pro` commands contact Canonical when a token is attached. No request carries site data.
 - **Logs:** progress messages carry key names, paths and line numbers; secrets are read from files or the environment, never printed, never in argv (`tests/validate-fail.test.sh` checks that the hash and the token never appear in any failure output).
 
-#### B.CONF Configuration and values
+#### B.CONF-1 / B.CONF-2 / B.CONF-3 Configuration inventories (CONF lens: applied 2026-11-26 as "B.CONF", completed and re-verified 2026-12-10)
 
-- **Configuration surface:** two strict `KEY=value` files per node (`site.env`, `nodes/<name>.env`) with their types, requirements, defaults and secret flags in `schema/*.schema.tsv`; the one environment override is `INSTANCE_ID`; secrets arrive by file path (mode 0600, caller-owned) or environment variable. An unknown key, a duplicate, a malformed line or a wrong type stops the build with the file and line.
-- **Values that can carry a credential:** the two `*_FILE` secret paths (the files hold the credential; the keys are flagged secret), `UBUNTU_PRO_TOKEN` and any free-text value an operator mis-types (F24).
-- **Echo sweep (2026-11-26):** every `np_die`, `np_warn`, `np_info` and `echo` that takes a configured value was read. Held: secret keys are reported as `not a valid <type>` without the value; the secret file checks name the path and the mode, never the content; the validator reports errors by rule and position. **Not held, now fixed:** `np_set` repeated a refused free-text value (F24). Echoed on purpose: the strictly shaped, non-secret values in type errors (host names, addresses, serials), a refused enumeration choice and file paths in not-found messages.
-- **Duplicated literals (B.CONF-3):** the version is in `VERSION` only (the tarball name and the checks read it); the pinned repository fingerprints are in the node scripts and the site keys that override them, which is the documented way to adopt a rotation.
-- **Secrets apart from settings:** nothing secret is stored in site files (only paths to secret files); examples and tests use documentation ranges, `example.invalid` and fixed fixtures.
+**B.CONF-1 Inventory.**
+
+| Group | Source | Default | Can carry a credential | Validated | Echoed |
+| --- | --- | --- | --- | --- | --- |
+| 33 site keys (`schema/site.schema.tsv`) and 7 node keys (`schema/node.schema.tsv`) | `site.env`, `nodes/<name>.env` | per key in the schema (`-` means none; a required key has none) | free text only (`text`, `list:text`, `path`): `PAUSE_IMAGE`, `KUBE_REPO_KEY_FPRS`, `CRIO_REPO_KEY_FPRS`, `PRO_ENABLE`, `PRO_DISABLE`, `EXPECT_*`, the file names | `np_set` → `np_check_type`: unknown key, wrong scope, duplicate, whitespace, wrong type, missing required all stop the build with the file and line | free text, paths and secret keys by key and type only (F24); strict types print the refused value (F28) |
+| `PASSWORD_HASH_FILE`, `UBUNTU_PRO_TOKEN_FILE` | node file, secret flag `yes` | `~/.config/node-provisioning/<site>/<node>/password-hash`, none | the files hold the credential | `np_secret_file_check` (exists, mode 0600 or tighter, caller-owned), then shape of the hash and the token | the path and the mode, never the content |
+| `UBUNTU_PRO_TOKEN` | environment | none | yes | the Pro token shape; refused together with the file key | never |
+| `INSTANCE_ID` | environment over node file (`NP_ENV_ALLOW`) | derived from the rendered user-data | no | `text` | by key if refused |
+| `NP_TARGET`, `NP_TARGET_DIR`, `NP_SUBIQUITY_SCHEMA`, `NP_RESERVED_USERNAMES`, `NP_SYS_BLOCK`, `SOURCE_DATE_EPOCH`, `NP_HYGIENE_SITE`, `HYGIENE_DENYLIST` | environment | in `docs/configuration.md` | `HYGIENE_DENYLIST` (terms that identify the site; a CI secret) | `SOURCE_DATE_EPOCH` must be whole seconds; the others are paths or names, used as given | paths only; the denylist is never printed (the scan names the place, not the term) |
+| `--site`, `--node`, `--out`, `--format`, `--strict` | command line | none; `--format` is iso, img or floppy | no (a secret is never accepted as an option) | `need` and the format check | the format name |
+| Node-setup pass-through (`WIPE_DATA_DISK`, `ALLOW_ANYWHERE`, `SKIP_PREFLIGHT`, and the site keys the CLI exports) | environment on the node | in `docs/node-setup.md` | no | each script checks its own (`WIPE_DATA_DISK` is `0`, `1` or `force`; sizes and ids by the schema types) | by key |
+
+Precedence for a site or node value: schema default, then `site.env`, then `nodes/<name>.env`, then the environment, and only for the keys on the allow-list (`docs/configuration.md`). The inventory now equals the documentation: every schema key is named in `docs/` (checked by a loop over both schemas, 2026-12-10), and every variable the code reads is in the table of F26. `NP_STRICT` is set by the CLI, not read from outside. `KUBE_MINOR` has the strict type `minor` (F25).
+
+**B.CONF-2 Echo sweep** (2026-12-10): `grep -rnE '(np_die|np_warn|np_info|np_ok)' lib bin | grep '\${'` and the same over the node-setup scripts and `scripts/`. Results: key and line, never a value, in the parser's messages (`np_load_file`, `np_set`); secret keys and free-text keys by key and type (F24); the secret-file checks name the path and the mode; `validate.py` reports by rule and position (its header says it never prints a value from the file); the hash and token checks say "does not hold a crypt password hash" and "is not a valid token". Echoed on purpose: the refused value of a strictly shaped type (F28), a reserved `ADMIN_USER` name, file and directory paths in not-found messages, the format name, the Kubernetes version in progress lines (a public version string). The node-setup scripts print site values only as sizes, CIDRs, versions and the firewall's own settings; `PAUSE_IMAGE` is written to the runtime's configuration and never printed.
+
+**B.CONF-3 Duplicated literals.** The version is in `VERSION` only (`scripts/check-versions.sh` compares it with the tag and the CHANGELOG). The pinned repository fingerprints are in the node scripts, and the site keys `KUBE_REPO_KEY_FPRS` and `CRIO_REPO_KEY_FPRS` add to them, which is the documented way to adopt a rotation. The Subiquity schema tag and checksum are in `scripts/fetch-subiquity-schema.sh` only. The example site's values are documentation ranges (RFC 5737), `example.invalid` and fixed fixtures; `scripts/check-public-hygiene.sh` (run in CI) refuses a real credential, address or identifier. The two repository addresses repeat `KUBE_MINOR` and the CRI-O channel in the scripts and in the apt source lines; both come from the one key now typed as `minor` (F25).
+
+#### B.DOCS-1 Ledger state
+
+97 tracked files (`git ls-files`): 96 done, 1 excluded (the licence text), 0 pending, 0 `fu:` rows in `DOCS_LEDGER.tsv`; every `done` row is dated 2026-11-26. `node scripts/check-docs.mjs --report node-provisioning` on 2026-12-10, after this pass's edits: 64 measured, 64 meet the standard, headers 100 %, declaration docs 100 %, ratio 0.45, 0 TODOs, 0 broken links. The required documents are all present, `LICENSE` is 0BSD, `AGENTS.md` points to `CLAUDE.md`, and no `TODO`, `FIXME`, `XXX` or `HACK` appears under `bin/`, `lib/`, `scripts/`, `targets/`, `tests/`, `docs/` or the root documents (grep; CONTRIBUTING's own rule about them is the only hit).
+
+#### B.DOCS-2 Commands run
+
+2026-12-10: `bash tests/run.sh` (17 suites, 320 checks, 0 failed; podman is installed here, so the container suites ran), `bash -n` over every changed shell file and `python3 -m py_compile lib/validate.py` (clean), `node scripts/check-docs.mjs --report node-provisioning` and `--check`. The commands CLAUDE.md shows for the hygiene scan, the history scan, the CI denylist secret, the commit hook and the VM harness were not run (they need a private site, GitHub credentials or KVM and an ISO); the `shellcheck` command was not run (not installed here; CI runs it) and its argument list was corrected to CI's (F27). Corrections found: F26, F27.
+
+#### B.DOCS-3 Generated documentation
+
+`tests/golden/` holds expected renders of the example site (regenerated with `UPDATE_GOLDEN=1 bash tests/render.test.sh`, and compared by `tests/render.test.sh`). The seed schema is fetched by `scripts/fetch-subiquity-schema.sh` into `.cache/`, never committed. `INTEROP.md`, if present, is generated by the workspace's `scripts/interop/gen-interop.py`; this repository has none of its own pages generated at build time.
 
 ---
 
@@ -380,8 +441,8 @@ See [`inventory.md`](../inventory.md).
 
 ### C.1 Coverage
 
-Fifteen suites (config, render, validate-fail, validator, guard, late-commands, seed, reproducible, hygiene, run-order and
-five container suites: data-disk, preflight, ufw, hardening, telemetry), run by `tests/run.sh` in CI; shellcheck at warning
+Seventeen suites (config, render, validate-fail, validator, guard, late-commands, seed, reproducible, hygiene, run-order, repokey,
+node-setup-cli and five container suites: data-disk, preflight, ufw, hardening, telemetry; 320 checks on 2026-12-10), run by `tests/run.sh` in CI; shellcheck at warning
 level and actionlint run in CI.
 
 ### C.2 Hermetic vs. live paths
@@ -421,6 +482,25 @@ installer's storage handling are proved by the VM matrix (2026-10-22/23); real d
 - **HOST-M4** holds. **HOST-M5** holds. **HOST-M6** holds (installer-level behaviour proved in the VM; failure injection is hermetic).
 - **HOST-M7** holds, verified on a real install in the VM. **HOST-M8** holds (F15).
 - **HOST-M9** holds. **HOST-M10** holds in design and offline tests (first release pending). **HOST-M11** holds.
+
+**Lens baselines (DOCS, first recorded 2026-12-10; CONF, 2026-11-26 and re-verified 2026-12-10):**
+
+| ID | Holds? | Evidence |
+| --- | --- | --- |
+| DOCS-M1 | yes (all seven documents; 0BSD; CHANGELOG per release, with F24's omission from 0.0.4 corrected, F27) | B.DOCS-1 |
+| DOCS-M2 | yes (every file has its header and every function a comment; 64 of 64 measured files meet the standard; the stray `# #` markers are gone, F27) | `check-docs.mjs --report node-provisioning` |
+| DOCS-M3 | yes since 2026-12-10 (the environment table, F26; every schema key is in `docs/`) | B.CONF-1 |
+| DOCS-M4 | partly: the test and docs commands were run; the history scan, the VM harness and the `shellcheck` command were not (B.DOCS-2) | B.DOCS-2 |
+| DOCS-M5 | yes (no TODO, FIXME, XXX or HACK) | grep, `check-docs.mjs` |
+| DOCS-M6 | yes (CLAUDE.md's layout and commands checked against the tree and CI; the `shellcheck` list corrected, F27) | this pass |
+| DOCS-M7 | yes (documentation ranges, `example.invalid` and fixtures only; the hygiene scan runs in CI) | `scripts/check-public-hygiene.sh`, `tests/hygiene.test.sh` |
+| CONF-M1 | yes (the version and the pins are single-sourced; B.CONF-3) | B.CONF-3 |
+| CONF-M2 | yes (every default can be replaced by a site or node key or a listed variable; no host is baked into a library: the repository addresses are in the node scripts by design, pinned by fingerprint, F15) | B.CONF-1 |
+| CONF-M3 | yes since 2026-12-10 (every key is typed and checked before use; `KUBE_MINOR` was the one value that builds an address and was free text, F25) | `tests/config.test.sh`, `tests/validate-fail.test.sh` |
+| CONF-M4 | yes for secrets, free text and paths (F24); the strict types still echo a refused value (F28, accepted) | `tests/validate-fail.test.sh` |
+| CONF-M5 | yes (secrets from 0600 files or the environment, never argv, never a tracked file, never a default) | I4, `tests/validate-fail.test.sh`, `tests/hygiene.test.sh` |
+| CONF-M6 | yes (RFC 5737 ranges, `example.invalid`, fixed fixtures) | hygiene check in CI |
+| CONF-M7 | yes (the two schemas are the one surface and equal the documentation, F26) | B.CONF-1 |
 
 ## Implementation suggestions (SHOULD / MAY)
 
@@ -475,3 +555,4 @@ installer's storage handling are proved by the VM matrix (2026-10-22/23); real d
   scenarios in `tests/data-disk/`. The denylist reader trims CR and blanks and reports its term count.
 - 2026-11-05 — delta review of 0.0.2 (`8d852f5`, 2026-10-23) and the Dependabot `setup-oras` bump (`005458ad…` v2.0.2 → `5e2f2482…` v2.0.3; pinned by SHA with a version comment, no permission or trigger change). Read the preflight change and its tests; ran `bash tests/run.sh` (17 files, 307 checks, 0 failed). New F22 (preflight counted a data-disk label on any disk; RESOLVED in 0.0.2). Corrected the front matter, which still said "unreleased (0.0.1)" after the tags `v0.0.1` and `v0.0.2`. The `docs/configuration.md` LACP/installer-network note is documentation (no finding). Hardware evidence: the production node was installed with this tool on 2026-10-23 (recorded in the workspace's `docs/STATE.md`, which `docs/verification.md` names as the place for hardware runs); no run record lives in this repository, so I claim nothing beyond that. Lens check: A11Y not triggered (no UI); HOST (2026-10-22) and OPS rows unchanged and still current; base re-cited to the 2026-11-01 registry (it gained the A11Y code only). Counts: 21 RESOLVED, 1 ACCEPTED-RISK pending OQ1 (F18, unchanged).
 - 2026-11-26 — Part B documentation pass (`VERSION` 0.0.3 plus unreleased): read every tracked file against the documentation standard and annotated it (63 measured files meet it); corrected two stale statements and removed a dead placeholder scenario (F23); applied the RFC, IOP, PRIV and CONF lenses for the first time (the sections above); fixed F24 (a refused free-text value was echoed), with a test; `bash tests/run.sh` passes (309 checks passed, 0 failed, container suites included).
+- 2026-12-10 — CONF lens re-verified (it was applied 2026-11-26) and DOCS lens applied (it was cited but not carried out). Read `lib/config.sh`, both schemas, `lib/seed.sh`, `bin/node-provisioning`, the node-setup scripts' configuration reads and every message that interpolates a value (B.CONF-1/2/3 above). Found **F25** (`KUBE_MINOR` typed as free text although it builds two repository addresses; new type `minor`, with tests), **F26** (environment variables not listed in one place; table added to `docs/configuration.md`), **F27** (twenty `# #` comment lines, three duplicated comment blocks, the 0.0.4 CHANGELOG omission, the CLAUDE.md `shellcheck` list), **F28** (a refused strict-type value is printed; accepted). `bash tests/run.sh` (17 suites, 320 checks, 0 failed), `bash -n`, `py_compile` and `node scripts/check-docs.mjs --check` pass. Not run: shellcheck (not installed here), the VM matrix, the release workflow, the history scan. Ships in the next patch (CHANGELOG `Unreleased`).

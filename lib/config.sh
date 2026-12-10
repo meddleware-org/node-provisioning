@@ -66,6 +66,8 @@ np_check_type() {
     path)   [[ -n "${v}" && "${v}" != *[[:cntrl:]]* ]] ;;
     # A time zone name such as Europe/London: one to three segments.
     tz)     re='^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+){0,2}$'; [[ "${v}" =~ ${re} ]] ;;
+    # A Kubernetes minor release channel such as v1.36. It is written into a package repository address and an apt source line, so a `/`, a space or any other character would change what is fetched.
+    minor)  re='^v[0-9]+\.[0-9]+$'; [[ "${v}" =~ ${re} ]] ;;
     # A version number such as 1.2.3, with an optional suffix.
     version) re='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; [[ "${v}" =~ ${re} ]] ;;
     # One of the comma-separated choices written after `enum:` in the schema.
@@ -81,8 +83,6 @@ np_check_type() {
   esac
 }
 
-# Names the installer refuses for the first user. A short built-in list is always applied; the full list shipped with the
-# pinned installer revision (scripts/fetch-subiquity-schema.sh writes .cache/reserved-usernames) is applied when present.
 # Names the installer refuses for the first user. A short built-in list is always applied; the full list shipped with the pinned installer revision (scripts/fetch-subiquity-schema.sh writes .cache/reserved-usernames) is applied when present.
 NP_BUILTIN_RESERVED=" root admin daemon bin sys sync games man lp mail news uucp proxy www-data backup list irc gnats nobody adm tty disk sudo ssh sshd operator staff users shadow wheel "
 # np_check_reserved_user <user>: stop when the installer would refuse the name, so the mistake shows now and not halfway through an install.
@@ -128,8 +128,6 @@ np_set() {
   CFG[${key}]="${val}"
 }
 
-# np_load_file <file> <scope> <base-dir>: strict KEY=value parse. Unknown keys, duplicates and malformed
-# lines fail. Relative path values resolve against <base-dir> (the site directory).
 # np_load_file <file> <scope> <base-dir>: strict KEY=value parse. Unknown keys, duplicates and malformed lines fail. Relative path values resolve against <base-dir> (the site directory). The file is read as data, never sourced.
 np_load_file() {
   # Local names; `seen` records the keys already read so a duplicate is an error.
@@ -154,7 +152,6 @@ np_load_file() {
   done <"${file}"
 }
 
-# np_finish_config: environment overrides (allowlist), schema defaults, required keys.
 # np_finish_config: apply environment overrides (allowlist), schema defaults and the required-key check.
 np_finish_config() {
   local key missing=() def

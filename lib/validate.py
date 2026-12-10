@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Validators for rendered seed files and site fragments. Never prints values from the files."""
 # Usage: validate.py user-data <file> [--schema <autoinstall-schema.json>]
-# #        validate.py fragment <file> --node-ip <ip> [--require-address]
-# # Exit status 0 when the file passes, 1 when any check fails (one line per problem on stderr). Messages name the key and the
-# # position, never a value from the file, because a rendered seed holds credentials.
-# # Needs PyYAML, and `jsonschema` when --schema is given.
+#        validate.py fragment <file> --node-ip <ip> [--require-address]
+# Exit status 0 when the file passes, 1 when any check fails (one line per problem on stderr). Messages name the key and the
+# position, never a value from the file, because a rendered seed holds credentials.
+# Needs PyYAML, and `jsonschema` when --schema is given.
 import argparse
 import json
 import re

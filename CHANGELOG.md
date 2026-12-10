@@ -6,6 +6,18 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-10
+
+### Changed
+
+- `KUBE_MINOR` has its own schema type, `minor` (`v` and two numbers, for example `v1.36`). It was free text, and it is written into the Kubernetes and CRI-O
+  package repository addresses and an apt source line, where a `/` or a space would change what is fetched. An existing site with a valid channel is unaffected.
+
+### Documentation
+
+- `docs/configuration.md` lists every environment variable the tool reads (it named only `INSTANCE_ID` and the Pro token).
+- Twenty comment lines that began `# #` (a wrapped line that had gained a second marker) and three duplicated comment blocks in `lib/config.sh` are cleaned up; no code changed.
+
 ## [0.0.6] - 2026-12-06
 
 ### Changed
@@ -19,6 +31,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `SSH_ALLOW_TCP_FORWARDING=loopback` (the key is now `false`, `loopback` or `true`; `false` stays the default): `08-hardening.sh` writes `AllowTcpForwarding local` and `PermitOpen 127.0.0.1:* [::1]:*`, so `ssh -L` works only to the node's own loopback (what carrying a `kubectl port-forward` to an admin UI needs) and never `-R`. Three new checks in `tests/hardening.test.sh` (the lines written, not `yes`, and back to `no` removes `PermitOpen`); the rollback check now starts from a configuration that differs from the one it asks for.
 
 ## [0.0.4] - 2026-11-27
+
+### Fixed
+
+- A refused free-text value (`text`, `path`, `list:text`) is named by its key and type only, never repeated, because it can be an address with a user name and
+  password (`PAUSE_IMAGE`, for example). Shipped in this release; this entry was missing when it was written and was added on 2026-12-10.
 
 ### Documentation
 

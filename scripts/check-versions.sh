@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # VERSION must be semver, and on a tag push the tag must equal VERSION and CHANGELOG must carry its heading.
 # Exit codes: 0 when aligned, 1 otherwise (a GitHub Actions `::error::` line says why). Reads GITHUB_REF_TYPE and GITHUB_REF_NAME in CI.
-# # Stop on any error, unset variable or failed pipe.
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 # Work from the repository root.
 cd "$(dirname "${BASH_SOURCE[0]}")/.."

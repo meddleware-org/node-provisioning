@@ -19,7 +19,7 @@ environment variables) outside it.
 - Files are strict `KEY=value` data. They are never sourced or evaluated. Values are literal: no quotes, no variables,
   no leading or trailing spaces. `#` starts a comment line. Lists are comma-separated.
 - Every key is declared in a schema with a type (`host`, `ipv4`, `cidr4`, `serial`, `user`, `size`, `int`, `bool`,
-  `text`, `path`, `tz`, `version`, `enum:...`, `list:<type>`). Unknown keys, duplicate keys, wrong-scope keys (a node key in
+  `text`, `path`, `tz`, `version`, `minor`, `enum:...`, `list:<type>`). Unknown keys, duplicate keys, wrong-scope keys (a node key in
   `site.env`) and ill-typed values stop the build. Error messages name the key and line, never the value of a secret.
 - Required keys have **no default**. A required key that is present but empty counts as missing.
 - Relative paths resolve against the site directory; `~/` expands to the invoking user's home.
@@ -33,6 +33,27 @@ environment variables) outside it.
 | Ubuntu Pro token | `UBUNTU_PRO_TOKEN_FILE`, or the `UBUNTU_PRO_TOKEN` environment variable (not both) | same file checks; must match the Subiquity token shape. Without one, the Pro block is removed from the seed. |
 
 Generate a hash with `mkpasswd -m yescrypt`. Never put either value on a command line or in a tracked file.
+
+## Environment variables
+
+The site and node files are the configuration; the environment may set only the keys on the list in `lib/config.sh` (`NP_ENV_ALLOW`, today
+`INSTANCE_ID`). These variables are read by the tool itself, and these are all of them:
+
+| Variable | Read by | Meaning (default) |
+| --- | --- | --- |
+| `INSTANCE_ID` | `lib/config.sh` | overrides the node's `INSTANCE_ID` key (a content-derived id) |
+| `UBUNTU_PRO_TOKEN` | `lib/seed.sh` | the Ubuntu Pro token, a secret; not together with `UBUNTU_PRO_TOKEN_FILE` |
+| `SOURCE_DATE_EPOCH` | `lib/seed.sh` | the timestamp inside built images, whole seconds (default: the modification time of `VERSION`) |
+| `NP_TARGET` | `bin/node-provisioning` | the directory under `targets/` to use (`ubuntu-server-26.04`) |
+| `NP_TARGET_DIR` | `bin/node-provisioning` | the full path of the target directory; a test hook, wins over `NP_TARGET` |
+| `NP_SUBIQUITY_SCHEMA` | `lib/seed.sh` | the autoinstall JSON schema to validate against (`.cache/autoinstall-schema.json`, written by `scripts/fetch-subiquity-schema.sh`) |
+| `NP_RESERVED_USERNAMES` | `lib/config.sh` | the list of names the installer refuses for the administrator (`.cache/reserved-usernames`) |
+| `NP_SYS_BLOCK` | `00-data-disk.sh`, `01-preflight.sh`, the installer's identity guard | where the kernel lists block devices (`/sys/block`); a test hook, never set on a real node |
+| `NP_HYGIENE_SITE` | `scripts/hooks/pre-commit` | your private site directory, so the hook uses its values as a denylist |
+| `HYGIENE_DENYLIST` | `scripts/check-public-hygiene.sh` | extra denylist terms, one per line (CI passes it as a secret) |
+
+The node-setup scripts also read the site and node keys the CLI exports, and `WIPE_DATA_DISK`, `ALLOW_ANYWHERE` and `SKIP_PREFLIGHT`; those are in
+[node-setup.md](node-setup.md). A secret never comes from the command line.
 
 ## Fragments
 

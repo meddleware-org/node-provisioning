@@ -46,6 +46,9 @@ fresh; sed -i 's/^OS_DISK_SERIAL=.*/OS_DISK_SERIAL=abc/' "${T_TMP}/s/nodes/node1
 # a free-text value that is refused is never repeated (it could be an address with a user name and password in it)
 fresh; sed -i 's#^PAUSE_IMAGE=.*#PAUSE_IMAGE=user:stand-in-secret"x@registry.example.invalid/pause:1#' "${T_TMP}/s/site.env"; render_fails "PAUSE_IMAGE with a refused character"
 [[ "${OUT}" == *PAUSE_IMAGE* && "${OUT}" != *stand-in-secret* ]] && ok "a refused free-text value is named by key, not repeated" || bad "a refused free-text value is named by key, not repeated"
+# the Kubernetes channel is written into a repository address, so a path or an option in it is refused at build time, naming the key
+fresh; sed -i 's#^KUBE_MINOR=.*#KUBE_MINOR=v1.36/../x#' "${T_TMP}/s/site.env"; render_fails "KUBE_MINOR with a path in it"
+[[ "${OUT}" == *KUBE_MINOR* ]] && ok "a bad KUBE_MINOR is named by its key" || bad "a bad KUBE_MINOR is named by its key"
 
 # installer settings
 fresh; sed -i '/^TIMEZONE=/d' "${T_TMP}/s/site.env";                              render_fails "TIMEZONE missing (no geolocation default)"

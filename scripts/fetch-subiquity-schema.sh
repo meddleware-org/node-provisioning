@@ -4,8 +4,8 @@
 # Pinned to Subiquity tag 26.04.1 (the installer shipped on the Ubuntu Server 26.04.1 ISO).
 # Usage: fetch-subiquity-schema.sh [destination]   (default: .cache/autoinstall-schema.json)
 # Exit codes: 0 when both files are written, 1 on a checksum mismatch or a failed download. Side effects: writes the schema to the destination and
-# # `reserved-usernames` next to it. Network: raw.githubusercontent.com only.
-# # Stop on any error, unset variable or failed pipe.
+# `reserved-usernames` next to it. Network: raw.githubusercontent.com only.
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 
 # The pinned Subiquity commit and the checksums of the two files it must serve: a changed upstream file is refused, not trusted.

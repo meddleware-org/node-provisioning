@@ -25,6 +25,8 @@ good int 1000;             nope int -1
 good bool true;            nope bool yes
 good text registry.k8s.io/pause:3.10.2; nope text 'a@@b'; nope text 'a"b'; nope text 'a$(x)'
 good version 1.36.3;       nope version 1.36
+# A minor channel goes into a repository address: only `v` and two numbers pass; a path, a space or a missing `v` does not.
+good minor v1.36;          nope minor 1.36;         nope minor 'v1.36/../x'; nope minor 'v1.36 trusted=yes'; nope minor v1.36.3
 good tz Europe/London;     nope tz 'Europe/../x'
 good enum:abort,offline-install abort; nope enum:abort,offline-install other
 good list:text 'a,b,c';    good list:text '';       nope list:ipv4 '192.0.2.1,bad'

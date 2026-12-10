@@ -1,5 +1,5 @@
 # node.schema.tsv: per-node keys (nodes/<name>.env). Columns: key | type | required | default | secret | description
-# Types: host ipv4 cidr4 serial user size int bool text path enum:a,b list:<type> tz version
+# Types: host ipv4 cidr4 serial user size int bool text path enum:a,b list:<type> tz version minor
 # "required" = yes: the build fails if absent. "secret" = yes: the value is never printed or logged.
 HOSTNAME	host	yes	-	no	Hostname of the node (identity.hostname and meta-data local-hostname).
 NODE_IP	ipv4	yes	-	no	Static management address; must equal an address in the site's network fragments.

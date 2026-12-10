@@ -10,8 +10,8 @@
 # Order and failure semantics: 00-05 and 08 are fatal; 06-07 report and continue.
 
 # Exit codes: 0 when every fatal step succeeds, 1 on the first fatal failure, 2 for a bad argument. Side effects: installs packages, provisions
-# # the data disk, configures the kernel, the container runtime, the firewall and SSH (see each script).
-# # Stop on any error, unset variable or failed pipe.
+# the data disk, configures the kernel, the container runtime, the firewall and SSH (see each script).
+# Stop on any error, unset variable or failed pipe.
 set -euo pipefail
 
 # The directory of the numbered scripts, found from this file so the runner works from any directory.
